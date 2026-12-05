@@ -63,3 +63,25 @@ test('fixed command band follows keyboard viewport panning and releases hidden p
   assert.equal(bar.style.position, '')
   dom.window.close()
 })
+
+test('manual tournament entry has its own persistent sign key beside its title', async () => {
+  const dom = new JSDOM('<section id="screen-feuille" class="screen hidden"><div class="screen-command-bar"><h2>Saisie scores</h2></div><input class="saisie-input"></section><section id="screen-soiree" class="screen"><div class="screen-header screen-command-bar"><div class="screen-title"><h2>Saisie tournoi</h2><button id="trash"></button></div></div><input class="manual-manche-input" inputmode="decimal"></section>')
+  const win = dom.window, doc = win.document
+  Object.defineProperty(win.navigator, 'userAgent', { value: 'iPhone' })
+  initIphoneScoreSign(win)
+  const key = doc.getElementById('iphone-score-sign-soiree'), field = doc.querySelector('.manual-manche-input')
+  const parent = key.parentElement
+  assert.ok(parent.classList.contains('screen-title'))
+  assert.equal(parent.querySelector('h2').textContent, 'Saisie tournoi')
+  assert.equal(key.closest('.screen-command-bar').style.position, 'fixed')
+  field.value = '150';field.focus();key.click()
+  assert.equal(field.value, '-150')
+  assert.equal(field.inputMode, 'decimal')
+  assert.equal(doc.activeElement, field)
+  key.click();assert.equal(field.value, '150')
+  field.blur();await new Promise(resolve => win.queueMicrotask(resolve))
+  assert.equal(key.parentElement, parent)
+  assert.ok(!key.hidden)
+  assert.ok(key.disabled)
+  dom.window.close()
+})

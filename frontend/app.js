@@ -1,4 +1,4 @@
-import { initIphoneScoreSign } from './lib/iphone-score-sign.js?v=1.1.22'
+import { initIphoneScoreSign } from './lib/iphone-score-sign.js?v=1.1.23'
 import { showConfirmation } from './lib/confirmation.js'
 import { tableComposition, recapTableLabel } from './lib/recap-tables.js'
 import { isExcludedScore } from './lib/excluded-score.js'
@@ -31,15 +31,15 @@ import {
   setRecap,
   getExclusTournoi,
   setExclusTournoi
-} from './api.js?v=1.1.22'
-import { getPlacesFromDefaults } from './redistrib-helper.js?v=1.1.22'
-import { tirageAuSort, computeNextExclu, validateAttackerDivisibility, placeAttackerAtIndex } from './coreTournoi.js?v=1.1.22'
-import { calculRotationsRainbow, computeActiveFromBase, getMovementInfo } from './rotations.js?v=1.1.22'
-import { applyFeuilleToScoresSoiree, mergeRotationWithStoredTables } from './lib/saisie-simple.js?v=1.1.22'
-import { buildClassementFromRecap } from './lib/classement-utils.js?v=1.1.22'
-import * as dialogsApi from './lib/dialogs.js?v=1.1.22'
-import { initComposition } from './lib/composition.js?v=1.1.22'
-import initTimer from './timer.js?v=1.1.22'
+} from './api.js?v=1.1.23'
+import { getPlacesFromDefaults } from './redistrib-helper.js?v=1.1.23'
+import { tirageAuSort, computeNextExclu, validateAttackerDivisibility, placeAttackerAtIndex } from './coreTournoi.js?v=1.1.23'
+import { calculRotationsRainbow, computeActiveFromBase, getMovementInfo } from './rotations.js?v=1.1.23'
+import { applyFeuilleToScoresSoiree, mergeRotationWithStoredTables } from './lib/saisie-simple.js?v=1.1.23'
+import { buildClassementFromRecap } from './lib/classement-utils.js?v=1.1.23'
+import * as dialogsApi from './lib/dialogs.js?v=1.1.23'
+import { initComposition } from './lib/composition.js?v=1.1.23'
+import initTimer from './timer.js?v=1.1.23'
 
 let rotationTools
 let rotationScoresReady
@@ -75,7 +75,7 @@ async function prepareRotationTools () {
 */
 
 // Version badge
-const APP_VERSION = '1.1.22'
+const APP_VERSION = '1.1.23'
 ;(function () {
   const badge = document.getElementById('version-badge')
   if (!badge) return

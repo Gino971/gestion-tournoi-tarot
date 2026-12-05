@@ -1,4 +1,4 @@
-import { initIphoneFixedCommands } from './iphone-fixed-commands.js?v=1.1.21'
+import { initIphoneFixedCommands } from './iphone-fixed-commands.js?v=1.1.23'
 
 // Each score page keeps its own sign key in the title; it never moves with focus.
 export function initIphoneScoreSign (win = window) {
@@ -13,10 +13,13 @@ export function initIphoneScoreSign (win = window) {
   for (const screen of ['feuille', 'soiree']) {
     const heading = doc.querySelector(`#screen-${screen} > .screen-command-bar h2`)
     if (!heading) continue
-    const group = doc.createElement('div')
-    group.className = 'iphone-score-title'
-    heading.replaceWith(group)
-    group.append(heading)
+    let group = heading.parentElement
+    if (!group.classList.contains('screen-title')) {
+      group = doc.createElement('div')
+      heading.replaceWith(group)
+      group.append(heading)
+    }
+    group.classList.add('iphone-score-title')
     const button = doc.createElement('button')
     button.id = screen === 'feuille' ? 'iphone-score-sign' : 'iphone-score-sign-soiree'
     button.dataset.scoreSign = screen

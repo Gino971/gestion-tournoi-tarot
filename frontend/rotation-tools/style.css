@@ -461,7 +461,7 @@ main .screen h2, main .screen h3, main .screen h4, dialog h2, dialog h3 {
 
 .iphone-score-title { display:flex; align-items:center; justify-content:center; gap:.3rem; min-width:0; }
 #screen-feuille > .screen-command-bar > .iphone-score-title { grid-column:2; grid-row:1; }
-#screen-soiree > .screen-header > .screen-title.iphone-score-title { grid-column:2; grid-row:1; }
+#screen-soiree > .screen-header > .screen-title.iphone-score-title { grid-column:2; grid-row:1; display:flex; gap:.3rem; }
 .iphone-score-title h2 { margin:0; white-space:nowrap; }
 .iphone-score-sign-enabled #screen-feuille > .screen-command-bar,
 .iphone-score-sign-enabled #screen-soiree > .screen-command-bar {

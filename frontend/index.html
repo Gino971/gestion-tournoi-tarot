@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Gestion Tournoi Tarot</title>
   <!-- PWA : plein écran sans barres Android / onglets navigateur -->
-  <link rel="manifest" href="manifest.json?v=1.1.22">
+  <link rel="manifest" href="manifest.json?v=1.1.23">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0d1526">
   <link rel="icon" type="image/png" sizes="192x192" href="build/tournoi-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="build/tournoi-180.png">
-  <link rel="stylesheet" href="style.css?v=1.1.22" />
+  <link rel="stylesheet" href="style.css?v=1.1.23" />
   <style>
     tr.is-mort .col-joueur { color: #FFD700 !important; font-weight:700 !important; }
     tr.is-mort input.manual-manche-input.input-mort-disabled {
@@ -26,7 +26,7 @@
       opacity: 0.95 !important;
     }
   </style>
-  <link rel="stylesheet" href="rotation-tools/style.css?v=1.1.22">
+  <link rel="stylesheet" href="rotation-tools/style.css?v=1.1.23">
 </head>
 <body>
   <header>
@@ -558,7 +558,7 @@
             <li>Pour chaque table, saisissez uniquement le <strong>score de l'attaquant</strong> — l'application calcule automatiquement les scores des défenseurs.</li>
             <li><strong>Tables à 5</strong> : le petit sélecteur permet d’ajouter 0, 1, 2 ou 3 parties à toutes les tables à 5 de la manche choisie. Les autres tables ne changent pas. Le choix est conservé et les parties supplémentaires entrent dans les totaux. Pour réduire le nombre de parties, effacez d’abord leurs éventuels scores.</li>
             <li>Le nom de l’<strong>exclu</strong> apparaît à gauche. La <strong>coche verte ✔</strong> sur la ligne du titre reste à droite et enregistre toutes les tables.</li>
-            <li>En <strong>saisie manuelle</strong>, seuls les joueurs figurent au tableau : les morts sont masqués.</li>
+            <li>En <strong>saisie manuelle</strong>, seuls les joueurs figurent au tableau : les morts sont masqués. Sur iPhone, la même touche <strong>±</strong> est placée à côté du titre « Saisie tournoi » dans la barre fixe et agit sur le score sélectionné.</li>
             <li>Validez chaque manche avant de passer à la suivante. Vous pouvez revenir consulter les manches validées.</li>
           </ul>
         </div>
@@ -649,7 +649,7 @@
 
   <script src="lib/jspdf.umd.min.js"></script>
   <script src="lib/jspdf.plugin.autotable.min.js"></script>
-  <script type="module" src="app.js?v=1.1.22"></script>
+  <script type="module" src="app.js?v=1.1.23"></script>
   <div id="version-badge" title="Version de l'application" style="position:fixed;bottom:4px;right:6px;font-size:10px;font-family:monospace;color:rgba(255,255,255,0.35);background:transparent;padding:1px 4px;border-radius:3px;pointer-events:none;z-index:9999;white-space:pre;">…</div>
 </body>
 </html>
