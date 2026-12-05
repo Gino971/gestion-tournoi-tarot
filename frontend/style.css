@@ -2730,10 +2730,10 @@ nav button.timer-nav-flash {
 
 #comp-arranged-list .comp-place { color:#ffd700; font-weight:700; white-space:nowrap; margin-left:.5rem; }
 
-#iphone-score-sign {
+[data-score-sign] {
   width:30px; height:32px; flex-shrink:0; padding:0;
   border:1px solid #ffd700; border-radius:7px;
   background:#10233c; color:#ffd700; font-size:1.3rem; font-weight:700;
   touch-action:manipulation;
 }
-#iphone-score-sign:disabled { opacity:.45; }
+[data-score-sign]:disabled { opacity:.45; }

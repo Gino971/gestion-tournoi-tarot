@@ -1,4 +1,4 @@
-import { initIphoneScoreSign } from './lib/iphone-score-sign.js'
+import { initIphoneScoreSign } from './lib/iphone-score-sign.js?v=1.1.21'
 import { showConfirmation } from './lib/confirmation.js'
 import { tableComposition, recapTableLabel } from './lib/recap-tables.js'
 import { isExcludedScore } from './lib/excluded-score.js'
@@ -31,15 +31,15 @@ import {
   setRecap,
   getExclusTournoi,
   setExclusTournoi
-} from './api.js?v=1.1.20'
-import { getPlacesFromDefaults } from './redistrib-helper.js?v=1.1.20'
-import { tirageAuSort, computeNextExclu, validateAttackerDivisibility, placeAttackerAtIndex } from './coreTournoi.js?v=1.1.20'
-import { calculRotationsRainbow, computeActiveFromBase, getMovementInfo } from './rotations.js?v=1.1.20'
-import { applyFeuilleToScoresSoiree, mergeRotationWithStoredTables } from './lib/saisie-simple.js?v=1.1.20'
-import { buildClassementFromRecap } from './lib/classement-utils.js?v=1.1.20'
-import * as dialogsApi from './lib/dialogs.js?v=1.1.20'
-import { initComposition } from './lib/composition.js?v=1.1.20'
-import initTimer from './timer.js?v=1.1.20'
+} from './api.js?v=1.1.21'
+import { getPlacesFromDefaults } from './redistrib-helper.js?v=1.1.21'
+import { tirageAuSort, computeNextExclu, validateAttackerDivisibility, placeAttackerAtIndex } from './coreTournoi.js?v=1.1.21'
+import { calculRotationsRainbow, computeActiveFromBase, getMovementInfo } from './rotations.js?v=1.1.21'
+import { applyFeuilleToScoresSoiree, mergeRotationWithStoredTables } from './lib/saisie-simple.js?v=1.1.21'
+import { buildClassementFromRecap } from './lib/classement-utils.js?v=1.1.21'
+import * as dialogsApi from './lib/dialogs.js?v=1.1.21'
+import { initComposition } from './lib/composition.js?v=1.1.21'
+import initTimer from './timer.js?v=1.1.21'
 
 let rotationTools
 let rotationScoresReady
@@ -75,7 +75,7 @@ async function prepareRotationTools () {
 */
 
 // Version badge
-const APP_VERSION = '1.1.20'
+const APP_VERSION = '1.1.21'
 ;(function () {
   const badge = document.getElementById('version-badge')
   if (!badge) return

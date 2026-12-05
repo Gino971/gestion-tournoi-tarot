@@ -470,10 +470,10 @@ main .screen h2, main .screen h3, main .screen h4, dialog h2, dialog h3 {
 @media (max-width:650px) {
   #screen-feuille .iphone-score-title h2 { font-size:.8rem; }
   #screen-soiree .iphone-score-title h2 { font-size:.65rem; }
-  #iphone-score-sign { width:26px; height:30px; }
+  [data-score-sign] { width:26px; height:30px; }
 }
 @media (max-width:480px) {
   #screen-soiree .iphone-score-title h2 { font-size:.55rem; }
-  #screen-soiree #iphone-score-sign { width:22px; }
+  #screen-soiree [data-score-sign] { width:22px; }
   .iphone-score-sign-enabled #screen-soiree .soiree-date input { width:80px; }
 }
