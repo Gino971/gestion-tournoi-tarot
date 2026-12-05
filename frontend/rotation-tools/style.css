@@ -458,3 +458,22 @@ main .screen h2, main .screen h3, main .screen h4, dialog h2, dialog h3 {
 }
 
 #rt-pdf { color:#ffd700; white-space:nowrap; }
+
+.iphone-score-title { display:flex; align-items:center; justify-content:center; gap:.3rem; min-width:0; }
+#screen-feuille > .screen-command-bar > .iphone-score-title { grid-column:2; grid-row:1; }
+#screen-soiree > .screen-header > .screen-title.iphone-score-title { grid-column:2; grid-row:1; }
+.iphone-score-title h2 { margin:0; white-space:nowrap; }
+.iphone-score-sign-enabled #screen-feuille > .screen-command-bar,
+.iphone-score-sign-enabled #screen-soiree > .screen-command-bar {
+  position:sticky; top:calc(var(--gestion-header-height,56px) + 4px); z-index:100;
+}
+@media (max-width:650px) {
+  #screen-feuille .iphone-score-title h2 { font-size:.8rem; }
+  #screen-soiree .iphone-score-title h2 { font-size:.65rem; }
+  #iphone-score-sign { width:26px; height:30px; }
+}
+@media (max-width:480px) {
+  #screen-soiree .iphone-score-title h2 { font-size:.55rem; }
+  #screen-soiree #iphone-score-sign { width:22px; }
+  .iphone-score-sign-enabled #screen-soiree .soiree-date input { width:80px; }
+}

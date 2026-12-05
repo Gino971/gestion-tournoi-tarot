@@ -5,6 +5,7 @@ require('../display-runtime.cjs').configureDisplay(app)
 app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'gestion-layout-')))
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ show: false, width: 1280, height: 900, webPreferences: { backgroundThrottling: false } })
+  if (process.argv.includes('--iphone')) win.webContents.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1')
   win.webContents.on('console-message', event => { if (event.level === 'error') console.error(event.message) })
   try {
     await win.loadFile(path.resolve('frontend/index.html'))

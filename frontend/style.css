@@ -2731,10 +2731,9 @@ nav button.timer-nav-flash {
 #comp-arranged-list .comp-place { color:#ffd700; font-weight:700; white-space:nowrap; margin-left:.5rem; }
 
 #iphone-score-sign {
-  position:fixed; right:12px; bottom:12px; width:44px; height:42px;
-  z-index:2000; padding:0; border:1px solid #ffd700; border-radius:9px;
-  background:#10233c; color:#ffd700; font-size:1.6rem; font-weight:700;
-  box-shadow:0 2px 8px #0005; touch-action:manipulation;
+  width:30px; height:32px; flex-shrink:0; padding:0;
+  border:1px solid #ffd700; border-radius:7px;
+  background:#10233c; color:#ffd700; font-size:1.3rem; font-weight:700;
+  touch-action:manipulation;
 }
-#iphone-score-sign[style*="top"] { bottom:auto; }
-#iphone-score-sign[hidden] { display:none; }
+#iphone-score-sign:disabled { opacity:.45; }
