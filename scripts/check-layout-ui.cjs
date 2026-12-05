@@ -66,6 +66,11 @@ app.whenReady().then(async () => {
             }
           }
           inspect()
+          if(screen==='feuille' && /iPhone/.test(navigator.userAgent)){
+            const bar=root.querySelector('.screen-command-bar'),key=bar.querySelector('[data-score-sign]')
+            if(getComputedStyle(bar).position!=='fixed')issues.push('iPhone command bar must be fixed, not sticky')
+            if(!key || !key.getClientRects().length)issues.push('iPhone sign key missing from fixed commands')
+          }
           if(screen==='feuille'){
             const label=document.getElementById('select-rotation-exclu'),button=document.getElementById('btn-validate-manche-header')
             label.classList.add('hidden');const before=button.getBoundingClientRect()

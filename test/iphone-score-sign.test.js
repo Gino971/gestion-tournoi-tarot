@@ -12,6 +12,8 @@ test('one iPhone sign key toggles numeric scores and ignores locked fields', asy
   assert.equal(doc.querySelectorAll('#iphone-score-sign').length, 1)
   assert.ok(key.closest('.iphone-score-title'))
   assert.ok(!key.hidden)
+  assert.equal(key.closest('.screen-command-bar').style.position, 'fixed')
+  assert.ok(!doc.querySelector('.iphone-command-spacer').hidden)
   assert.ok(key.disabled)
   let edits = 0
   inputs[0].addEventListener('input', () => edits++)
@@ -33,5 +35,31 @@ test('desktop and Android have no extra sign control', () => {
   const dom = new JSDOM('')
   initIphoneScoreSign(dom.window)
   assert.equal(dom.window.document.getElementById('iphone-score-sign'), null)
+  dom.window.close()
+})
+
+test('fixed command band follows keyboard viewport panning and releases hidden pages', async () => {
+  const { initIphoneFixedCommands } = await import('../frontend/lib/iphone-fixed-commands.js')
+  const dom = new JSDOM('<header></header><section id="screen-feuille"><div class="screen-command-bar"></div></section>')
+  const win = dom.window, doc = win.document
+  const viewport = new win.EventTarget()
+  viewport.offsetTop = 0
+  Object.defineProperty(win, 'visualViewport', { value: viewport })
+  doc.querySelector('header').getBoundingClientRect = () => ({ bottom: 60 })
+  const screen = doc.getElementById('screen-feuille'), bar = screen.firstElementChild
+  screen.getBoundingClientRect = () => ({ left: 12, width: 366 })
+  bar.getBoundingClientRect = () => ({ height: 45 })
+  initIphoneFixedCommands(win)
+  assert.equal(bar.style.position, 'fixed')
+  assert.equal(bar.style.top, '64px')
+  assert.equal(doc.querySelector('.iphone-command-spacer').style.height, '45px')
+  viewport.offsetTop = 150
+  viewport.dispatchEvent(new win.Event('scroll'))
+  await new Promise(resolve => win.setTimeout(resolve, 10))
+  assert.equal(bar.style.top, '154px')
+  screen.classList.add('hidden')
+  await new Promise(resolve => win.setTimeout(resolve, 10))
+  assert.ok(doc.querySelector('.iphone-command-spacer').hidden)
+  assert.equal(bar.style.position, '')
   dom.window.close()
 })

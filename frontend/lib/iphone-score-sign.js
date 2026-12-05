@@ -1,3 +1,5 @@
+import { initIphoneFixedCommands } from './iphone-fixed-commands.js?v=1.1.21'
+
 // Each score page keeps its own sign key in the title; it never moves with focus.
 export function initIphoneScoreSign (win = window) {
   if (!/iPhone|iPod/.test(win.navigator.userAgent)) return
@@ -43,6 +45,7 @@ export function initIphoneScoreSign (win = window) {
     input = editable(doc.activeElement) ? doc.activeElement : null
     for (const [screen, button] of buttons) button.disabled = !input || screenOf(input) !== screen
   }
+  initIphoneFixedCommands(win)
   doc.addEventListener('focusin', update)
   doc.addEventListener('focusout', () => win.queueMicrotask(update))
 }
