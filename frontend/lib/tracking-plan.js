@@ -1,5 +1,5 @@
 // The serpentin is the configured final round, not the last round generated so far.
-export function trackingPlan (rotations, { serpentinRound = null, excluded = false, current = 0, validated = () => false } = {}) {
+export function trackingPlan (rotations, { serpentinRound = null, excluded = false, fixedExclusion = false, current = 0, validated = () => false } = {}) {
   if (!rotations) return null
   const entries = Object.entries(rotations)
   const numberOf = (key, index) => Number(key.match(/\d+/)?.[0]) || index + 1
@@ -9,7 +9,7 @@ export function trackingPlan (rotations, { serpentinRound = null, excluded = fal
   }
   return Object.fromEntries(entries.map(([key, tables], i) => {
     let available = true
-    if (excluded) {
+    if (excluded && !fixedExclusion) {
       available = i === current || (i < current && validated(key, i))
     } else if (hasSerpentin && numberOf(key, i) === serpentinRound) {
       const previous = entries.findIndex(([previousKey], index) => numberOf(previousKey, index) === serpentinRound - 1)

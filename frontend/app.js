@@ -1,3 +1,4 @@
+import { FIXED_EXCLUSION_POLICY, createExcludedBasePlan, applyFixedExclusions, replacementNotice, nominalFromActualPlan } from './lib/fixed-exclusion.js'
 import { initIphoneScoreSign } from './lib/iphone-score-sign.js?v=1.1.23'
 import { showConfirmation } from './lib/confirmation.js'
 import { tableComposition, recapTableLabel } from './lib/recap-tables.js'
@@ -129,6 +130,7 @@ async function resetScoresForComposition () {
 }
 
 async function clearPersistedExclusState () {
+  setExclusionState(null)
   try { if (typeof setExclusTournoi === 'function') await setExclusTournoi([]) } catch (_e) {}
   try { if (typeof clearExcluSeatIndex === 'function') clearExcluSeatIndex() } catch (_e) {}
 }
@@ -798,7 +800,7 @@ async function rebuildRotationsAfterNbChange () {
     // serpentin mode previously subtracted one manche; that removed the final
     // rotation from the selector. keep full nbParties and generate the special
     // last rotation separately.
-    const nbPartiesToPlan = nbParties
+    const nbPartiesToPlan = hasFixedExclusion() && getSerpentinEnabled() && nbParties > 1 ? nbParties - 1 : nbParties
     dernierDictRotations = buildDictRotationsWithExclus(dernierFullTirage, exclusArr, nbPartiesToPlan)
     // Do not compute serpentin rotation yet during initial rebuild; it will
     // be generated only after the penultimate manche has been validated.
@@ -2183,7 +2185,7 @@ async function updateRotationsDisplay () {
       rotationsKeys,
       exclusByManche: exclus,
       irregularSeatsByManche,
-      modeExclu,
+      modeExclu: modeExclu && !hasFixedExclusion(),
       activeMancheIndex: selIdx,
       serpentinOn,
       totalNbManches: Number(nbPartiesInput && nbPartiesInput.value || 0)
@@ -2268,7 +2270,7 @@ async function updateRotationsDisplay () {
   // Post-render: appliquer les règles de visibilité par manche sur tmp.
   await (async function applyMancheVisibilityRules () {
     try {
-      const modeExclu = (typeof getMode === 'function' && getMode() === 'exclu')
+      const modeExclu = (typeof getMode === 'function' && getMode() === 'exclu') && !hasFixedExclusion()
       const selIdx = (selectRotation && typeof selectRotation.selectedIndex === 'number') ? selectRotation.selectedIndex : 0
       const totalNbManches = Number(nbPartiesInput && nbPartiesInput.value || 0)
       const serpentinOn = (typeof getSerpentinEnabled === 'function' && getSerpentinEnabled())
@@ -2426,10 +2428,41 @@ function clearExcluSeatIndex () {
   localStorage.removeItem('tarot_exclu_seat_index')
 }
 
+function getExclusionState () {
+  try { return JSON.parse(localStorage.getItem('fixed_exclusion_trial') || 'null') } catch { return null }
+}
+function setExclusionState (state) {
+  if (state) localStorage.setItem('fixed_exclusion_trial', JSON.stringify(state))
+  else localStorage.removeItem('fixed_exclusion_trial')
+}
+function hasFixedExclusion () { return getMode() === 'exclu' && getExclusionState()?.policy === FIXED_EXCLUSION_POLICY }
+function startFixedExclusion () { setExclusionState(getMode() === 'exclu' ? { policy: FIXED_EXCLUSION_POLICY, rounds: Number(nbPartiesInput.value), serpentin: getSerpentinEnabled() } : null) }
+
 function buildDictRotationsWithExclus (fullTirage, exclusArr, nbParties) {
+  const normalizeNom = (value) => String(value || '').trim().toLowerCase()
+  if (hasFixedExclusion() && exclusArr?.[0]) {
+    const state = getExclusionState()
+    state.rounds = Number(nbPartiesInput.value)
+    state.serpentin = getSerpentinEnabled()
+    const key = JSON.stringify([fullTirage.map(p => typeof p === 'string' ? p : p.nom), exclusArr[0], nbParties])
+    if (state.key !== key || !state.basePlan) {
+      const generated = createExcludedBasePlan(fullTirage, exclusArr[0], nbParties)
+      const roster = JSON.stringify([fullTirage.map(p => typeof p === 'string' ? p : p.nom), exclusArr[0]])
+      state.basePlan = Object.fromEntries(Object.keys(generated).map(round => [round, state.roster === roster && state.basePlan?.[round] ? state.basePlan[round] : generated[round]]))
+      state.roster = roster
+      state.key = key
+      setExclusionState(state)
+    }
+    const first = fullTirage.find(p => normalizeNom(typeof p === 'string' ? p : p.nom) === normalizeNom(exclusArr[0]))
+    const replacement = typeof first === 'string' ? { nom: first } : first
+    setExclusionState(state)
+    const result = applyFixedExclusions(state.basePlan, replacement, exclusArr)
+    if (getSerpentinEnabled() && state.serpentinPlan?.round === Number(nbPartiesInput.value)) result[`Rotation ${state.serpentinPlan.round}`] = JSON.parse(JSON.stringify(state.serpentinPlan.tables))
+    return result
+  }
+
   const dict = {}
   if (!Array.isArray(fullTirage)) return dict
-  const normalizeNom = (value) => String(value || '').trim().toLowerCase()
   // Copie mutable de fullTirage qui subira les swaps successifs
   // Normaliser : accepter soit des strings (noms) soit des objets {nom, numero}
   const base = (fullTirage || []).map((p, idx) => {
@@ -2587,6 +2620,9 @@ const { openCompositionModal: _openCompositionModal } = initComposition({
   setMode,
   getMode,
   getMortsDivisor,
+  getExclusionState,
+  setExclusionState,
+  startFixedExclusion,
   askChoiceVertical,
   showAlert,
   showToast,
@@ -3240,6 +3276,15 @@ async function validateAndPersistTable (tData, tblEl, mancheIndex = -1) {
 // Module-level: perform the global "Valider manche" flow (reusable by header + UI)
 async function performGlobalValidateManche () {
   try {
+    if (hasFixedExclusion()) {
+      const index = selectRotation.selectedIndex
+      const exclusions = await getExclusTournoi() || []
+      const serpentin = getSerpentinEnabled() && index === Number(nbPartiesInput.value) - 1
+      if (index > 0 && !exclusions[index] && !serpentin) {
+        showAlert('Validez la manche précédente pour déterminer le joueur exclu et son remplacement.')
+        return
+      }
+    }
     // If in 'exclu' mode, prevent validating a manche that's already locked
     try {
       const inExcluMode = (typeof getMode === 'function' && getMode() === 'exclu')
@@ -3419,7 +3464,9 @@ async function performGlobalValidateManche () {
         const skipNextExcluForSerpentin = nextIdx !== null && getSerpentinEnabled() && totalNb >= 2 && nextIdx === totalNb - 1
 
         let newExclus
-        if (skipNextExcluForSerpentin) {
+        if (hasFixedExclusion() && nextIdx >= totalNb) {
+          newExclus = exclusArr
+        } else if (skipNextExcluForSerpentin) {
           // Ensure there is no exclusion for the last serpentin manche
           const arrCopy = Array.isArray(exclusArr) ? [...exclusArr] : []
           while (arrCopy.length < nextIdx + 1) arrCopy.push(null)
@@ -3489,6 +3536,8 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
   _renderingSaisieLock = true
   try {
     containerSaisie.innerHTML = ''
+    const note = document.getElementById('excluded-replacement-note')
+    if (note) { note.textContent = '';note.classList.add('hidden') }
     document.getElementById('five-player-extra-control').classList.add('hidden')
     if (!dernierDictRotations) {
       // No rotations available -> show helpful hint + actionable buttons so users can create a plan
@@ -3566,6 +3615,15 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
     // Récupérer les exclus (liste par manche) pour cette rotation
     let exclusArr = []
     try { exclusArr = (await getExclusTournoi()) || [] } catch (_e) { exclusArr = [] }
+
+    if (hasFixedExclusion()) {
+      const index = selectRotation.selectedIndex
+      const serpentin = getSerpentinEnabled() && index === Number(nbPartiesInput.value) - 1
+      if (index > 0 && !exclusArr[index] && !serpentin) {
+        containerSaisie.textContent = 'Parcours prévu disponible dans le Plan et les fiches. Validez la manche précédente pour déterminer l’exclu et ouvrir la saisie de cette manche.'
+        return
+      }
+    }
 
     // Afficher un bandeau informatif si on est en mode 'exclu' et qu'il existe
     // au moins une manche validée (repérée par `part.locked`). On ignore la
@@ -3708,6 +3766,13 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
     // selected manche index for header labelling (used to mark excluded seat)
     const selIdxTop = (selectRotation && typeof selectRotation.selectedIndex === 'number') ? selectRotation.selectedIndex : 0
     const excluForSelectedManche = (exclusArr && exclusArr[selIdxTop]) ? String(exclusArr[selIdxTop]).trim() : null
+
+    const replacementNote = document.getElementById('excluded-replacement-note')
+    if (replacementNote) {
+      const state = getExclusionState()
+      replacementNote.textContent = hasFixedExclusion() ? replacementNotice(state?.basePlan, exclusArr[0], exclusArr[selIdxTop], selIdxTop) : ''
+      replacementNote.classList.toggle('hidden', !replacementNote.textContent)
+    }
 
     normalizedTables.forEach((tData) => {
       // Timer de debounce partagé pour toutes les cellules de cette table
@@ -4363,6 +4428,7 @@ btnTirage.addEventListener('click', async () => {
     // For small tournaments we accept any player count — no minimum enforced
 
     // On génère un full tirage (tous les joueurs) puis on retire l'exclu choisi pour former l'actif
+    startFixedExclusion()
     let fullTirage = tirageAuSort([...listeTournoi])
     rotationTools.reset()
     try {
@@ -5000,6 +5066,11 @@ async function computeSerpentinLastRotation (nbParties) {
     const rotName = `Rotation ${nbParties}`
     dernierDictRotations = dernierDictRotations || {}
     dernierDictRotations[rotName] = formattedTables
+    if (hasFixedExclusion()) {
+      const state = getExclusionState()
+      state.serpentinPlan = { round: nbParties, tables: JSON.parse(JSON.stringify(formattedTables)) }
+      setExclusionState(state)
+    }
 
     // Debug logs removed
 
@@ -5858,6 +5929,7 @@ async function collectBackupData (scope) {
         exclusions: await getExclusTournoi(), scores: await getScoresTournoi(),
         tables: await getScoresParTable(),
         fivePlayerExtras: readFivePlayerExtras(),
+        exclusionState: getExclusionState(),
         snapshots: JSON.parse(localStorage.getItem('validated_manches_data') || '{}'),
         selectedRound: Math.max(0, selectRotation?.selectedIndex || 0)
       }
@@ -5985,6 +6057,7 @@ async function applyRestore (json, scope = 'general') {
     const saved = json.rotationTools.tournament
     if (saved && Array.isArray(saved.tirage) && saved.tirage.length) {
       invalidateScoresParTable()
+      setExclusionState(saved.exclusionState || null)
       saveTirage(saved.tirage)
       dernierFullTirage = Array.isArray(saved.fullTirage) ? saved.fullTirage : saved.tirage
       localStorage.setItem('tarot_full_tirage', JSON.stringify(dernierFullTirage))
@@ -7179,10 +7252,20 @@ rotationTools = initRotationTools({
   visible: () => trackingPlan(dernierDictRotations, {
     serpentinRound: getSerpentinEnabled() ? Number(nbPartiesInput.value) : null,
     excluded: getMode() === 'exclu',
+    fixedExclusion: hasFixedExclusion(),
     current: Math.max(0, selectRotation?.selectedIndex || 0),
     validated: hasValidatedMancheSnapshot
   }),
-  set: value => { dernierDictRotations = value },
+  set: value => {
+    dernierDictRotations = value
+    if (hasFixedExclusion()) {
+      const state = getExclusionState()
+      const exclusions = JSON.parse(localStorage.getItem('rotation_tools_exclusions') || '[]')
+      const regular = Object.fromEntries(Object.keys(state.basePlan || {}).filter(key => value[key]).map(key => [key, value[key]]))
+      state.basePlan = nominalFromActualPlan(regular, exclusions[0], exclusions, dernierFullTirage || [])
+      setExclusionState(state)
+    }
+  },
   mode: getMode,
   context: () => JSON.stringify([getMode(), loadTirage()]),
   players: () => listeTournoi,
@@ -7215,6 +7298,12 @@ rotationTools = initRotationTools({
 
 (async function init () {
   try {
+    if (hasFixedExclusion()) {
+      const saved = getExclusionState()
+      nbPartiesInput.value = String(saved.rounds || 4)
+      if (cbSerpentin) cbSerpentin.checked = !!saved.serpentin
+      localStorage.setItem('tarot_serpentin', saved.serpentin ? '1' : '')
+    }
     await renderListeGenerale()
     await initJoueursTournoi()
 
@@ -7275,7 +7364,7 @@ rotationTools = initRotationTools({
         if (ea.length < nbParties) {
           // Propager le premier exclu à toutes les manches non encore configurées.
           // En mode joueur exclu, le même joueur reste exclu sur l'ensemble de la soirée.
-          const defaultExclu = ea[0] || null
+          const defaultExclu = hasFixedExclusion() ? null : (ea[0] || null)
           for (let i = ea.length; i < nbParties; i++) ea[i] = defaultExclu
           await setExclusTournoi(ea)
         }

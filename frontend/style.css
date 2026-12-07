@@ -2737,3 +2737,5 @@ nav button.timer-nav-flash {
   touch-action:manipulation;
 }
 [data-score-sign]:disabled { opacity:.45; }
+
+#excluded-replacement-note { text-align:center; color:#ffd700; padding:.5rem; border:1px solid #27415f; border-radius:8px; }

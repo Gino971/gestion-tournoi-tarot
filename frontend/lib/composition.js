@@ -8,6 +8,7 @@ export function initComposition (api) {
   const compCancelBtn = document.getElementById('comp-cancel')
 
   let compositionPreviewBackup = null
+  let previousExclusionState
   let selectedPlayer = null, draggedPlayer = null
 
   function clearSelection () {
@@ -18,6 +19,10 @@ export function initComposition (api) {
 
   function normalizePlayerName (name) {
     return String(name || '').trim().toLowerCase()
+  }
+
+  function originalPlayerName (name) {
+    return (api.getListeTournoi() || []).find(n => normalizePlayerName(n) === normalizePlayerName(name)) || name
   }
 
   function isMortName (name) {
@@ -34,6 +39,8 @@ export function initComposition (api) {
 
   async function openCompositionModal () {
     compositionPreviewBackup = null
+    previousExclusionState = api.getExclusionState?.() || null
+    api.startFixedExclusion?.()
     clearSelection()
     if (!compOverlay) return
     let avail = (api.getListeTournoi() || []).filter(n => n && String(n).trim() !== '')
@@ -182,6 +189,8 @@ export function initComposition (api) {
   function closeCompositionModal () {
     if (!compOverlay) return
     clearSelection()
+    if (previousExclusionState !== undefined) api.setExclusionState?.(previousExclusionState)
+    previousExclusionState = undefined
     compOverlay.classList.add('hidden')
     try {
       if (compositionPreviewBackup) {
@@ -238,8 +247,8 @@ export function initComposition (api) {
         // In exclu mode: include exclu at the end of previewFullTirage and set
         // seatIndex so buildDictRotationsWithExclus removes the right player each manche.
         let idx = 0
-        previewFullTirage = (fullOrder || []).map(nm => ({ nom: nm, numero: ++idx }))
-        Array.from(exclSet).forEach(nm => { previewFullTirage.push({ nom: nm, numero: ++idx }) })
+        previewFullTirage = (fullOrder || []).map(nm => ({ nom: originalPlayerName(nm), numero: ++idx }))
+        Array.from(exclSet).forEach(nm => { previewFullTirage.push({ nom: originalPlayerName(nm), numero: ++idx }) })
         try {
           if (typeof api.setExcluSeatIndex === 'function') {
             const exclNorm = new Set(Array.from(exclSet).map(n => String(n || '').trim().toLowerCase()).filter(Boolean))
@@ -271,7 +280,7 @@ export function initComposition (api) {
         // Filtre direct par manche : on retire l'exclu de previewFullTirage sans dépendre du seatIndex.
         const getNom = p => String((p && typeof p === 'object' ? (p.nom || '') : (p || ''))).trim().toLowerCase()
         let dict
-        if (exclSet && exclSet.size > 0 && typeof api.calculRotationsRainbow === 'function') {
+        if (exclSet && exclSet.size > 0 && typeof api.calculRotationsRainbow === 'function' && !api.getExclusionState?.()) {
           const fbDict = {}
           let fbOk = true
           for (let r = 0; r < nbPartiesToPlan; r++) {
@@ -422,8 +431,8 @@ export function initComposition (api) {
       // Aligner avec la prévisualisation: joueurs actifs dans l'ordre composé,
       // puis exclu(s) à la fin. Évite les décalages entre preview et validation.
       let idx = 0
-      full = (fullOrder || []).map(nm => ({ nom: nm, numero: ++idx }))
-      Array.from(exclSet).forEach(nm => { full.push({ nom: nm, numero: ++idx }) })
+      full = (fullOrder || []).map(nm => ({ nom: originalPlayerName(nm), numero: ++idx }))
+      Array.from(exclSet).forEach(nm => { full.push({ nom: originalPlayerName(nm), numero: ++idx }) })
     } else if (mortNamesFinal.length > 0) {
       // Final composition: place morts then fill remaining seats N,S,E,O
       full = placeMortsAndFill(composed)
@@ -443,7 +452,7 @@ export function initComposition (api) {
     try {
       const missingExcl = Array.from(exclSet).filter(n => n && !full.some(p => String(p && p.nom) === String(n)))
       if (missingExcl.length) {
-        missingExcl.forEach((nm) => { full.push({ nom: nm, numero: full.length + 1 }) })
+        missingExcl.forEach((nm) => { full.push({ nom: originalPlayerName(nm), numero: full.length + 1 }) })
         // normalize numbering
         full = full.map((p, idx) => ({ nom: p.nom, numero: idx + 1 }))
       }
@@ -509,6 +518,7 @@ export function initComposition (api) {
     try { await api.updateLuckyButtonState() } catch (_e) {}
 
     compositionPreviewBackup = null
+    previousExclusionState = undefined
     closeCompositionModal()
   })
 
