@@ -56,6 +56,7 @@ app.whenReady().then(async ()=>{
       await new Promise(r=>setTimeout(r,400))
       assert(document.querySelectorAll('#container-saisie input.saisie-input').length>0,'score entry disappeared after repeated editing')
       await api.setScoresParTable([])
+      ;(await import('./lib/score-drafts.js')).clearScoreDrafts()
       await app.renderSaisieParTable();await new Promise(r=>setTimeout(r,150))
       const before=core.signature(app.dernierDictRotations)
       const seats=[...document.querySelectorAll('#rotations-result .rotation-block')[1].querySelectorAll('.table-seat[role=button]')]

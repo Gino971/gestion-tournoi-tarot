@@ -41,7 +41,7 @@ export function sanitizeTablesData (tablesData) {
     }
 
     const totals = Array.isArray(table.totals) ? table.totals.slice() : new Array(playersLen).fill(0)
-    return { table: table.table, players: (table.players || []).slice(), parties, totals }
+    return { table: table.table, players: (table.players || []).slice(), parties, totals, ...(typeof table.draftRound === 'string' ? { draftRound: table.draftRound } : {}) }
   })
 }
 

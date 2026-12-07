@@ -62,6 +62,10 @@ app.whenReady().then(async ()=>{
           table.joueurs.forEach((p,i)=>{totals[p.nom]=i===attacker?score:-score/3})
         }
         const exclusions=await api.getExclusTournoi();totals[exclusions[index]]=180;expected.push(totals)
+        const draftValues=[...document.querySelectorAll('#container-saisie input.saisie-input')].map(input=>input.value)
+        document.querySelector('[data-screen=parcours]').click();await wait(100)
+        document.querySelector('[data-screen=feuille]').click();await wait(150)
+        assert(JSON.stringify([...document.querySelectorAll('#container-saisie input.saisie-input')].map(input=>input.value))===JSON.stringify(draftValues),'Unvalidated excluded-mode scores lost on navigation')
         await ui.performGlobalValidateManche();await wait(400)
         const scores=await api.getScoresTournoi()
         for(let r=0;r<expected.length;r++)for(const [name,value] of Object.entries(expected[r]))assert(scores.find(s=>s[0]===name)?.[r+1]===value,'Wrong score for '+name+' round '+r+': '+JSON.stringify(scores))

@@ -1,3 +1,4 @@
+import { readScoreDrafts, restoreScoreDrafts, clearScoreDrafts, saveScoreDraft, roundScoreDrafts } from './lib/score-drafts.js'
 import { FIXED_EXCLUSION_POLICY, createExcludedBasePlan, applyFixedExclusions, replacementNotice, nominalFromActualPlan } from './lib/fixed-exclusion.js'
 import { initIphoneScoreSign } from './lib/iphone-score-sign.js?v=1.1.23'
 import { showConfirmation } from './lib/confirmation.js'
@@ -1228,12 +1229,12 @@ let validatedEditMode = true
 let _renderingSaisieLock = false
 // Si un render est demandé pendant qu'un autre est en cours, on le rejoue une fois à la fin
 let _pendingRenderSaisie = false
-// remember the last rotation key rendered so we can detect manual switches
+// Last displayed round, used only to recognize legacy untagged table data.
 let _lastRenderedRotation = null
 // Generation counter: incrémenté à chaque remise à zéro des scores.
 // Les timers d'autosave capturent la génération courante et s'annulent si elle a changé.
 let _scoresParTableGeneration = 0
-function invalidateScoresParTable () { _scoresParTableGeneration++ }
+function invalidateScoresParTable ({ clearDrafts = true } = {}) { _scoresParTableGeneration++;if (clearDrafts) clearScoreDrafts() }
 // Redistribution feature removed — no runtime state kept
 // Date of the tournament that was just finished via 'Fin de tournoi' — used to force display of gains immediately
 
@@ -3522,7 +3523,7 @@ function fivePlayerExtraForRound (round) {
 }
 function resetFivePlayerExtras () { localStorage.removeItem('five_player_extra_parties') }
 
-async function renderSaisieParTable ({ preserveScores = false } = {}) {
+async function renderSaisieParTable () {
   await prepareRotationTools()
   if (!containerSaisie) return
   // Prevent concurrent renders which caused duplicate UI
@@ -3587,7 +3588,8 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
 
     // merge rotation specification with any persisted table data,
     // resetting entries whose player list no longer matches.
-    let normalizedTables = mergeRotationWithStoredTables(tables, tablesData || [])
+    const matchingTables = tablesData.filter(t => t.draftRound === nomRot || (!t.draftRound && (!_lastRenderedRotation || _lastRenderedRotation === nomRot)))
+    let normalizedTables = mergeRotationWithStoredTables(tables, [...roundScoreDrafts(nomRot), ...matchingTables])
 
     // Check if this rotation has a validated snapshot (past manche review)
     const validatedSnapshot = loadValidatedMancheSnapshot(nomRot)
@@ -3676,48 +3678,8 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
       }
     } catch (_e) { /* ignore */ }
 
-    // if the rotation key changed since last render, wipe every table completely
-    // (similar to clicking the trash icon) so old scores cannot leak into a
-    // different composition. this handles mode switches and manual rotation
-    // changes uniformly for all game modes.
-    const currentRotKey = nomRot || ''
-    if (!isValidatedManche && typeof _lastRenderedRotation !== 'undefined' && _lastRenderedRotation !== currentRotKey) {
-      normalizedTables = (normalizedTables || []).map(t => {
-        const size = (t.players || []).length
-        t.parties = (t.parties || []).map(p => ({ partie: p.partie, scores: new Array(size).fill(null) }))
-        t.totals = new Array(size).fill(0)
-        return t
-      })
-      try { await setScoresParTable(normalizedTables) } catch (_e) {}
-    }
-    _lastRenderedRotation = currentRotKey
-
-    // Clear any pre‑existing scores for the currently selected manche.  When
-    // the user switches rotations manually (en particulier en mode exclu) the
-    // persisted tablesData may still contain values written during a previous
-    // session.  Those old values leaked into the newly rendered inputs; the UI
-    // should always present a fresh row for the active manche unless the user
-    // has explicitly transferred scores via "Valider manche".  We therefore
-    // zero out the corresponding slot in the model before building the DOM.
-    if (!isValidatedManche && !preserveScores) {
-      try {
-        const selIdx = (selectRotation && typeof selectRotation.selectedIndex === 'number')
-          ? selectRotation.selectedIndex : 0
-        normalizedTables = (normalizedTables || []).map((t) => {
-          t.parties = t.parties || []
-          const size = (t.players || []).length
-          // ensure the array is long enough
-          while (t.parties.length <= selIdx) {
-            t.parties.push({ partie: t.parties.length + 1, scores: new Array(size).fill(null) })
-          }
-          // clear the scores for the active manche
-          t.parties[selIdx].scores = new Array(size).fill(null)
-          return t
-        })
-      } catch (_e) {
-        // if something goes wrong we swallow the error; it's noncritical
-      }
-    }
+    // A render is a read operation: drafts are cleared only by explicit resets.
+    _lastRenderedRotation = nomRot
 
     const baseParties = getNbPartiesParManche()
     const extra = fivePlayerExtraForRound(nomRot)
@@ -3737,13 +3699,14 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
           }))
           return resizeTableParties({ ...t, parties }, baseParties, extraPartyCount(extraSelect.value))
         })
-        invalidateScoresParTable()
+        invalidateScoresParTable({ clearDrafts: false })
+        current.forEach(t => saveScoreDraft(nomRot, t))
         await setScoresParTable(current)
         const settings = readFivePlayerExtras()
         settings[extractMancheNumber(nomRot)] = extraPartyCount(extraSelect.value)
         localStorage.setItem('five_player_extra_parties', JSON.stringify(settings))
         if (isValidatedManche) saveValidatedMancheSnapshot(nomRot, current)
-        await renderSaisieParTable({ preserveScores: true })
+        await renderSaisieParTable()
       } catch (error) {
         extraSelect.value = String(extra)
         showAlert(error.message)
@@ -3777,11 +3740,25 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
     normalizedTables.forEach((tData) => {
       // Timer de debounce partagé pour toutes les cellules de cette table
       let _saveTimer = null
+      const draftGeneration = _scoresParTableGeneration
+      tData.draftRound = nomRot
 
       const divTable = document.createElement('div')
       divTable.className = 'fast-table-card saisie-card'
       // Ensure card carries the table id so performGlobalValidateManche can read it
       divTable.dataset.table = String(tData.table)
+      const saveVisibleDraft = () => {
+        if (draftGeneration !== _scoresParTableGeneration || isValidatedManche) return
+        const parties = [...divTable.querySelectorAll('tbody tr')].filter(row => row.querySelector('input.saisie-input')).map((row, i) => ({
+          partie: i + 1,
+          scores: [...row.querySelectorAll('input.saisie-input')].map(input => input.value === '' || !Number.isFinite(Number(input.value)) ? null : Number(input.value))
+        }))
+        if (!parties.length) return
+        const totals = tData.players.map((_, i) => parties.reduce((sum, p) => sum + Number(p.scores[i] || 0), 0))
+        saveScoreDraft(nomRot, { ...tData, parties, totals })
+      }
+      divTable.addEventListener('input', saveVisibleDraft)
+      divTable.addEventListener('change', saveVisibleDraft)
       divTable.style.padding = '1px'
       divTable.style.background = '#1e1e1e'
       divTable.style.display = 'inline-block'
@@ -3803,6 +3780,8 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
         // Reset table immediately without confirmation
           tData.parties = tData.parties.map(p => ({ partie: p.partie, scores: new Array(tData.players.length).fill(null) }))
           tData.totals = new Array(tData.players.length).fill(0)
+          divTable.querySelectorAll('input.saisie-input').forEach(input => { if (!input.disabled) input.value = '' })
+          saveScoreDraft(nomRot, tData)
           let tablesData = []
           try { tablesData = await getScoresParTable() || [] } catch (_e) { tablesData = [] }
           const idx = (tablesData || []).findIndex(x => Number(x.table) === Number(tData.table))
@@ -3964,6 +3943,7 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
 
           // Refresh Totaux immediately
           updateTotalsDisplay()
+          if (divTable.isConnected) saveVisibleDraft()
         }
 
         // keep tData.parties in sync while editing (no live Totaux updates)
@@ -4008,6 +3988,11 @@ async function renderSaisieParTable ({ preserveScores = false } = {}) {
             const match = raw.match(/^-?[0-9]*/)
             const clean = match ? match[0] : ''
             if (raw !== clean) inp.value = clean
+            if (!inp.disabled && !inp.readOnly) {
+              tr.querySelectorAll('input').forEach(other => {
+                if (other !== inp && !other.disabled && !other.classList.contains('dealer-input')) other.value = ''
+              })
+            }
           })
 
           // dealer handling for 5-player tables
@@ -5659,6 +5644,7 @@ async function supprimerMancheSoiree (indexManche) {
 
 btnEffacerSoiree.addEventListener('click', async () => {
   if (await askConfirm('Effacer tous les scores de la soirée ?')) {
+    invalidateScoresParTable()
     await setScoresTournoi([])
     // also reset per-table matrices so saisie grid clears
     try { await setScoresParTable([]) } catch (_e) {}
@@ -5930,6 +5916,7 @@ async function collectBackupData (scope) {
         tables: await getScoresParTable(),
         fivePlayerExtras: readFivePlayerExtras(),
         exclusionState: getExclusionState(),
+        scoreDrafts: readScoreDrafts(),
         snapshots: JSON.parse(localStorage.getItem('validated_manches_data') || '{}'),
         selectedRound: Math.max(0, selectRotation?.selectedIndex || 0)
       }
@@ -5949,6 +5936,7 @@ async function effacerToutLesClassements () {
   // 2ème Confirmation (Fatale)
   if (!await askConfirm("CONFIRMATION ULTIME :\n\nVous êtes sur le point de tout supprimer définitivement.\nConfirmez-vous l'effacement total ?")) return
 
+  invalidateScoresParTable()
   await setClassement([]) // Vide le classement annuel
   await setScoresTournoi([]) // Vide aussi les scores tournoi
   await setRecap([]) // Vide le récap (ce qui vide aussi Cognin)
@@ -6013,6 +6001,7 @@ async function applyRestore (json, scope = 'general') {
   }
 
   // Import
+  invalidateScoresParTable()
   if (Array.isArray(json.recap)) await setRecap(json.recap)
   if (Array.isArray(json.classement)) {
     await setClassement(json.classement)
@@ -6058,6 +6047,7 @@ async function applyRestore (json, scope = 'general') {
     if (saved && Array.isArray(saved.tirage) && saved.tirage.length) {
       invalidateScoresParTable()
       setExclusionState(saved.exclusionState || null)
+      restoreScoreDrafts(saved.scoreDrafts || {})
       saveTirage(saved.tirage)
       dernierFullTirage = Array.isArray(saved.fullTirage) ? saved.fullTirage : saved.tirage
       localStorage.setItem('tarot_full_tirage', JSON.stringify(dernierFullTirage))
@@ -7300,11 +7290,11 @@ rotationTools = initRotationTools({
     if (changed.some(i => hasValidatedMancheSnapshot(keys[i], i))) throw new Error('Cet échange modifierait une manche validée. Ses placements sont protégés.')
     const tables = await getScoresParTable() || []
     const hasScores = tables.some(t => (t.parties || []).some(p => (p.scores || []).some(v => v !== null && v !== undefined && v !== '')))
-    const entered = [...(containerSaisie?.querySelectorAll('input') || [])].some(el => !el.disabled && !el.classList.contains('dealer-input') && el.value !== '' && el.type === 'number')
+    const entered = [...(containerSaisie?.querySelectorAll('input') || [])].some(el => !el.disabled && !el.classList.contains('dealer-input') && el.value !== '' && el.classList.contains('saisie-input'))
     if ((hasScores || entered) && changed.includes(Math.max(0, selectRotation?.selectedIndex || 0))) throw new Error('Des scores sont déjà saisis pour cette manche. Ses placements sont protégés.')
   },
   refreshPlan: updateRotationsDisplay,
-  refresh: async () => { invalidateScoresParTable(); await updateRotationsDisplay(); await renderSaisie() },
+  refresh: async () => { invalidateScoresParTable({ clearDrafts: false }); await updateRotationsDisplay(); await renderSaisie() },
   notify: showAlert,
   confirm: askConfirm
 });
