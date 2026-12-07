@@ -1,6 +1,6 @@
 import { readScoreDrafts, restoreScoreDrafts, clearScoreDrafts, saveScoreDraft, roundScoreDrafts } from './lib/score-drafts.js'
 import { FIXED_EXCLUSION_POLICY, createExcludedBasePlan, applyFixedExclusions, replacementNotice, nominalFromActualPlan } from './lib/fixed-exclusion.js'
-import { initIphoneScoreSign } from './lib/iphone-score-sign.js?v=1.1.24'
+import { initIphoneScoreSign } from './lib/iphone-score-sign.js?v=1.1.25'
 import { showConfirmation } from './lib/confirmation.js'
 import { tableComposition, recapTableLabel } from './lib/recap-tables.js'
 import { isExcludedScore } from './lib/excluded-score.js'
@@ -33,15 +33,15 @@ import {
   setRecap,
   getExclusTournoi,
   setExclusTournoi
-} from './api.js?v=1.1.24'
-import { getPlacesFromDefaults } from './redistrib-helper.js?v=1.1.24'
-import { tirageAuSort, computeNextExclu, validateAttackerDivisibility, placeAttackerAtIndex } from './coreTournoi.js?v=1.1.24'
-import { calculRotationsRainbow, computeActiveFromBase, getMovementInfo } from './rotations.js?v=1.1.24'
-import { applyFeuilleToScoresSoiree, mergeRotationWithStoredTables } from './lib/saisie-simple.js?v=1.1.24'
-import { buildClassementFromRecap } from './lib/classement-utils.js?v=1.1.24'
-import * as dialogsApi from './lib/dialogs.js?v=1.1.24'
-import { initComposition } from './lib/composition.js?v=1.1.24'
-import initTimer from './timer.js?v=1.1.24'
+} from './api.js?v=1.1.25'
+import { getPlacesFromDefaults } from './redistrib-helper.js?v=1.1.25'
+import { tirageAuSort, computeNextExclu, validateAttackerDivisibility, placeAttackerAtIndex } from './coreTournoi.js?v=1.1.25'
+import { calculRotationsRainbow, computeActiveFromBase, getMovementInfo } from './rotations.js?v=1.1.25'
+import { applyFeuilleToScoresSoiree, mergeRotationWithStoredTables } from './lib/saisie-simple.js?v=1.1.25'
+import { buildClassementFromRecap } from './lib/classement-utils.js?v=1.1.25'
+import * as dialogsApi from './lib/dialogs.js?v=1.1.25'
+import { initComposition } from './lib/composition.js?v=1.1.25'
+import initTimer from './timer.js?v=1.1.25'
 
 let rotationTools
 let rotationScoresReady
@@ -77,7 +77,7 @@ async function prepareRotationTools () {
 */
 
 // Version badge
-const APP_VERSION = '1.1.24'
+const APP_VERSION = '1.1.25'
 ;(function () {
   const badge = document.getElementById('version-badge')
   if (!badge) return

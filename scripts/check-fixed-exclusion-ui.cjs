@@ -134,7 +134,32 @@ app.whenReady().then(async ()=>{
       assert(JSON.stringify(seated)===JSON.stringify(expected),'Manual composition order changed')
       const names=await api.loadJoueursTournoi()
       assert(names.includes('Alain')&&!names.includes('alain'),'Excluded identity spelling changed in composition')
+      assert(names.length===9 && new Set(names).size===9,'Manual composition duplicated the excluded player')
       assert(!Object.values(ui.dernierDictRotations)[0].flatMap(t=>t.joueurs.map(p=>p.nom)).includes('Alain'),'First excluded was seated in composed round 1')
+      document.querySelector('[data-screen=feuille]').click();await wait(250)
+      const select=document.getElementById('select-rotation');select.selectedIndex=0;select.dispatchEvent(new Event('change'));await wait(250)
+      for(const card of document.querySelectorAll('#container-saisie .fast-table-card')){
+        const table=Object.values(ui.dernierDictRotations)[0].find(t=>Number(t.table)===Number(card.dataset.table))
+        const seat=table.joueurs.findIndex(p=>p.nom==='Bernard'),inputs=card.querySelectorAll('tbody tr:first-child input')
+        const input=inputs[seat>=0?seat:0];input.value=String(seat>=0?-90:30);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))
+      }
+      await ui.performGlobalValidateManche();await wait(500)
+      assert((await api.getExclusTournoi())[1]==='Bernard','Manual round selected wrong exclusion')
+      const actual=Object.values(ui.dernierDictRotations)[1].flatMap(t=>t.joueurs.map(p=>p.nom))
+      assert(actual.includes('Alain')&&!actual.includes('Bernard'),'Manual round 2 plan failed replacement: '+JSON.stringify(actual))
+      const headers=[...document.querySelectorAll('#container-saisie thead th')].map(th=>th.textContent)
+      assert(headers.includes('Alain')&&!headers.some(n=>n.includes('Bernard')),'Manual round 2 score headers failed replacement: '+JSON.stringify(headers))
+      for(const card of document.querySelectorAll('#container-saisie .fast-table-card')){
+        const table=Object.values(ui.dernierDictRotations)[1].find(t=>Number(t.table)===Number(card.dataset.table))
+        const seat=table.joueurs.findIndex(p=>p.nom==='Alain'),inputs=card.querySelectorAll('tbody tr:first-child input')
+        const input=inputs[seat>=0?seat:0];input.value='90';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))
+      }
+      await ui.performGlobalValidateManche();await wait(400)
+      const scores=await api.getScoresTournoi()
+      assert(scores.find(row=>row[0]==='Alain')?.[2]===90,'Manual replacement score not assigned to Alain')
+      assert(scores.find(row=>row[0]==='Bernard')?.[2]===180,'Manual excluded score not assigned to Bernard')
+
+
     })()`)
     console.log('PASS: full printed routes, constant first replacement, return to nominal seats, real three-round score identities, future-entry protection, backup and reload persistence.')
     app.exit(0)

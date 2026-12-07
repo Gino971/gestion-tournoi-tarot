@@ -450,7 +450,7 @@ export function initComposition (api) {
 
     // Ensure excluded players are present in the persisted `full` list
     try {
-      const missingExcl = Array.from(exclSet).filter(n => n && !full.some(p => String(p && p.nom) === String(n)))
+      const missingExcl = Array.from(exclSet).filter(n => n && !full.some(p => normalizePlayerName(p && p.nom) === normalizePlayerName(n)))
       if (missingExcl.length) {
         missingExcl.forEach((nm) => { full.push({ nom: originalPlayerName(nm), numero: full.length + 1 }) })
         // normalize numbering

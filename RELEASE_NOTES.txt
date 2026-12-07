@@ -1,13 +1,7 @@
-Gestion Tournoi Tarot 1.1.24
+Gestion Tournoi Tarot 1.1.25
 
-- Mode joueur exclu : parcours complets préparés à l’avance, hors serpentin.
-- Le premier exclu remplace chaque nouvel exclu uniquement pour la manche concernée ; les autres joueurs retrouvent leur parcours prévu.
-- Fiches de suivi initiales figées après leur première ouverture PDF, conservées dans la sauvegarde générale.
-- Plan et Saisie affichent les remplacements réels, les scores restent attribués aux bons joueurs.
-- Les anciens tournois conservent leur fonctionnement ; le nouveau mode s’active au prochain tirage ou à la prochaine composition.
-- Scores non validés conservés par manche pendant la navigation et après rechargement, sans transfert au classement avant validation.
-- Brouillons inclus dans la sauvegarde générale ; les effacements explicites et nouveaux tirages les réinitialisent.
-- Sur iPhone, touches de signe près des titres et commandes fixes même à l’ouverture du clavier.
-- Aide actualisée. Point de retour local conservé avant les modifications du mode exclu.
+- Correction du mode joueur exclu avec composition manuelle : le premier exclu n’est plus ajouté deux fois.
+- Le remplaçant apparaît correctement à la place du nouvel exclu dans le Plan et la Saisie.
+- Attribution des scores au remplaçant et des 180 points au joueur exclu vérifiée, avec et sans serpentin.
 
 Installateurs : Mac Intel, Mac Apple Silicon, Windows 64 bits.
