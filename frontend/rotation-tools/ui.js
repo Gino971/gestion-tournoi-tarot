@@ -129,6 +129,7 @@ export function initRotationTools (api) {
   }
   function render () {
     const rotations = api.visible()
+    const sheets = api.sheets?.() || { rotations, exclusions: api.exclusions() }
     $('rt-undo').disabled = !history?.undo?.length
     $('rt-redo').disabled = !history?.redo?.length
     $('rt-reset').disabled = !history || signature(history.current) === signature(history.original)
@@ -158,7 +159,7 @@ export function initRotationTools (api) {
     for (const name of names.filter(n=>!$('rt-player').value || n === $('rt-player').value)) {
       const card = document.createElement('article');card.className = 'rt-card'
       const heading = document.createElement('h3');heading.textContent = name;card.append(heading)
-      for (const position of itinerary(rotations || {}, name, api.exclusions())) {
+      for (const position of itinerary(sheets.rotations || {}, name, sheets.exclusions)) {
         const row = document.createElement('p');row.textContent = `${position.round} : ${position.excluded ? 'Exclu' : position.pending ? 'À définir' : `Table ${position.table} · ${position.seat}`}`;card.append(row)
       }
       $('rt-itineraries').append(card)
@@ -166,7 +167,8 @@ export function initRotationTools (api) {
     decorate()
   }
   async function pdf () {
-    const rotations = api.visible()
+    const sheets = api.sheets?.(true) || { rotations: api.visible(), exclusions: api.exclusions() }
+    const rotations = sheets.rotations
     if (!rotations || !Object.keys(rotations).length) throw new Error('Préparez le plan de table avant de créer les fiches.')
     const desktop = !!window.electronAPI
     // Reserve the browser tab during the click, before asynchronous PDF generation.
@@ -176,7 +178,7 @@ export function initRotationTools (api) {
     try {
       const names = [...$('rt-player').options].map(o=>o.value).filter(Boolean)
       const selected = $('rt-player').value
-      const bytes = await createTrackingSheetsPdf({ rotations, names, count: names.length, rounds: Object.keys(rotations).length, exclusions: api.exclusions() }, selected ? names.indexOf(selected) + 1 : 0)
+      const bytes = await createTrackingSheetsPdf({ rotations, names, count: names.length, rounds: Object.keys(rotations).length, exclusions: sheets.exclusions }, selected ? names.indexOf(selected) + 1 : 0)
       if (desktop) {
         if (!window.electronAPI.openTrackingPDF) throw new Error('Fermez puis relancez l’application mise à jour pour ouvrir les fiches PDF.')
         await window.electronAPI.openTrackingPDF(bytes, selected ? 'fiche-joueur.pdf' : 'fiches-joueurs.pdf')

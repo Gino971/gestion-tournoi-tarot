@@ -7256,6 +7256,21 @@ rotationTools = initRotationTools({
     current: Math.max(0, selectRotation?.selectedIndex || 0),
     validated: hasValidatedMancheSnapshot
   }),
+  sheets: (freeze = false) => {
+    if (!hasFixedExclusion()) return null
+    const state = getExclusionState()
+    if (!state?.basePlan) return null
+    if (state.printedSheets) return JSON.parse(JSON.stringify(state.printedSheets))
+    const rotations = JSON.parse(JSON.stringify(state.basePlan))
+    if (state.serpentin && state.rounds >= 2) rotations[`Rotation ${state.rounds}`] = []
+    const exclusions = JSON.parse(localStorage.getItem('rotation_tools_exclusions') || '[]')
+    const sheets = { rotations, exclusions: [exclusions[0]] }
+    if (freeze) {
+      state.printedSheets = sheets
+      setExclusionState(state)
+    }
+    return sheets
+  },
   set: value => {
     dernierDictRotations = value
     if (hasFixedExclusion()) {

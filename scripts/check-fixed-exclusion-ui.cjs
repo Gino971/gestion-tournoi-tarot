@@ -41,7 +41,9 @@ app.whenReady().then(async ()=>{
       const cards=[...document.querySelectorAll('#rt-itineraries article')]
       assert(cards.length===9,'Missing player sheets')
       for(const card of cards.filter(c=>c.querySelector('h3').textContent!=='Alain'))assert([...card.querySelectorAll('p')].slice(0,3).every(p=>p.textContent.includes('Table')),'Other players must have all regular positions from the start')
+      const printedCards=cards.map(c=>c.textContent)
       document.getElementById('rt-pdf').click();await wait(250)
+      const printedSheets=JSON.stringify(JSON.parse(localStorage.getItem('fixed_exclusion_trial')).printedSheets)
       document.querySelector('[data-screen=plan]').click();await wait(200)
       assert(document.querySelectorAll('#rotations-result .rotation-block:not(.hidden)').length===3,'Full regular plan should be visible')
       document.querySelector('[data-screen=feuille]').click();await wait(200)
@@ -77,6 +79,12 @@ app.whenReady().then(async ()=>{
       const baseline=JSON.parse(base),actual=ui.dernierDictRotations
       const locate=(plan,name,r)=>Object.values(plan)[r].flatMap(t=>t.joueurs.map((p,i)=>({name:p.nom,place:i+'-'+t.table}))).find(p=>p.name===name)?.place
       assert(locate(actual,'Bernard',2)===locate(baseline,'Bernard',2),'Bernard did not return to his original route')
+      document.querySelector('[data-screen=parcours]').click();await wait(200)
+      const unchanged=[...document.querySelectorAll('#rt-itineraries article')].map(c=>c.textContent)
+      assert(JSON.stringify(unchanged)===JSON.stringify(printedCards),'Player sheets changed after exclusions')
+      document.getElementById('rt-pdf').click();await wait(200)
+      assert(JSON.stringify(JSON.parse(localStorage.getItem('fixed_exclusion_trial')).printedSheets)===printedSheets,'Reopening PDF changed the initial sheets')
+      document.querySelector('[data-screen=feuille]').click();await wait(200)
       await validate('Denis',2)
       if(${serpentin}){
         const last=Object.values(ui.dernierDictRotations).at(-1).flatMap(t=>t.joueurs.map(p=>p.nom))
@@ -89,7 +97,7 @@ app.whenReady().then(async ()=>{
     })()`)
     if (!data.get('pdf') || Buffer.from(data.get('pdf')).subarray(0, 5).toString() !== '%PDF-') throw Error('Tracking PDF not opened')
     const backup = data.get('backup')
-    if (!backup?.rotationTools?.tournament?.exclusionState?.basePlan) throw Error('Fixed routes missing from general backup')
+    if (!backup?.rotationTools?.tournament?.exclusionState?.basePlan || !backup.rotationTools.tournament.exclusionState.printedSheets) throw Error('Fixed routes or initial printed sheets missing from general backup')
     await win.webContents.executeJavaScript(`(async()=>{
       localStorage.removeItem('fixed_exclusion_trial')
       const transfer=new DataTransfer();transfer.items.add(new File([${JSON.stringify(JSON.stringify(backup))}],'backup.json',{type:'application/json'}))
