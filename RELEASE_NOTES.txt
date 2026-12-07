@@ -1,9 +1,13 @@
-Gestion Tournoi Tarot 1.1.18
+Gestion Tournoi Tarot 1.1.24 — publication web
 
-- Exports PDF du classement annuel, de Cognin et du récapitulatif uniformisés, avec confirmation par pouce.
-- Fiches de suivi : un seul lien ouvre le PDF dans le lecteur habituel sur Mac et Windows ou dans un nouvel onglet du navigateur.
-- Aperçu intégré, commandes d’impression et gestion des imprimantes retirés des fiches.
-- Cases de score : trois petits traits fins sur la bordure du bas pour séparer quatre chiffres.
-- Aide actualisée.
+- Mode joueur exclu : parcours complets préparés à l’avance, hors serpentin.
+- Le premier exclu remplace chaque nouvel exclu uniquement pour la manche concernée ; les autres joueurs retrouvent leur parcours prévu.
+- Fiches de suivi initiales figées après leur première ouverture PDF, conservées dans la sauvegarde générale.
+- Plan et Saisie affichent les remplacements réels, les scores restent attribués aux bons joueurs.
+- Les anciens tournois conservent leur fonctionnement ; le nouveau mode s’active au prochain tirage ou à la prochaine composition.
+- Scores non validés conservés par manche pendant la navigation et après rechargement, sans transfert au classement avant validation.
+- Brouillons inclus dans la sauvegarde générale ; les effacements explicites et nouveaux tirages les réinitialisent.
+- Sur iPhone, touches de signe près des titres et commandes fixes même à l’ouverture du clavier.
+- Aide actualisée. Point de retour local conservé avant les modifications du mode exclu.
 
-Installateurs : Mac Intel, Mac Apple Silicon, Windows 64 bits.
+Installateurs inchangés : dernière version disponible 1.1.18 (Mac Intel, Mac Apple Silicon, Windows 64 bits).

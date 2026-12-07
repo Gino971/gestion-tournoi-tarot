@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Gestion Tournoi Tarot</title>
   <!-- PWA : plein écran sans barres Android / onglets navigateur -->
-  <link rel="manifest" href="manifest.json?v=1.1.23">
+  <link rel="manifest" href="manifest.json?v=1.1.24">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0d1526">
   <link rel="icon" type="image/png" sizes="192x192" href="build/tournoi-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="build/tournoi-180.png">
-  <link rel="stylesheet" href="style.css?v=1.1.23" />
+  <link rel="stylesheet" href="style.css?v=1.1.24" />
   <style>
     tr.is-mort .col-joueur { color: #FFD700 !important; font-weight:700 !important; }
     tr.is-mort input.manual-manche-input.input-mort-disabled {
@@ -26,7 +26,7 @@
       opacity: 0.95 !important;
     }
   </style>
-  <link rel="stylesheet" href="rotation-tools/style.css?v=1.1.23">
+  <link rel="stylesheet" href="rotation-tools/style.css?v=1.1.24">
 </head>
 <body>
   <header>
@@ -540,7 +540,7 @@
               <ul>
                 <li><strong>Tables à 4 et tables à 3 (X2 ou X3)</strong> — le choix affiche le nombre de chaque type de table. Une place vide complète chaque table à 3 ; choisissez le coefficient X2 ou X3.</li>
                 <li><strong>Tables à 4 et tables à 5</strong> — le choix affiche les nombres exacts de tables. Il est proposé seulement si cette répartition est possible.</li>
-                <li><strong>Tables à 4 et un exclu</strong> — pour les nouveaux tirages de l’essai local, le premier exclu devient le remplaçant permanent. Tous les autres joueurs reçoivent leur parcours complet à l’avance. Après chaque manche, le plus mauvais score parmi les joueurs pas encore exclus désigne le nouvel exclu ; le premier exclu joue à sa place pour cette manche seulement. Le nouvel exclu reçoit <strong>180 points</strong>, puis reprend son propre parcours à la manche suivante. Les fiches de suivi gardent le parcours initial : même si un joueur est exclu une manche, il conserve sa fiche et reprend ensuite la place qui y est indiquée. La première ouverture du PDF fige les fiches ; elles ne sont plus modifiées par les remplacements. Le premier exclu complète ses places à la main. Le Plan et la Saisie affichent les remplacements réels. Les scores restent attachés aux noms. Le bandeau de Saisie indique le remplacement et la place. Le serpentin reste calculé selon les résultats, avec tous les joueurs. Les anciens tournois ne sont pas convertis automatiquement.</li>
+                <li><strong>Tables à 4 et un exclu</strong> — pour les nouveaux tournois, le premier exclu devient le remplaçant permanent. Tous les autres joueurs reçoivent leur parcours complet à l’avance. Après chaque manche, le plus mauvais score parmi les joueurs pas encore exclus désigne le nouvel exclu ; le premier exclu joue à sa place pour cette manche seulement. Le nouvel exclu reçoit <strong>180 points</strong>, puis reprend son propre parcours à la manche suivante. Les fiches de suivi gardent le parcours initial : même si un joueur est exclu une manche, il conserve sa fiche et reprend ensuite la place qui y est indiquée. La première ouverture du PDF fige les fiches ; elles ne sont plus modifiées par les remplacements. Le premier exclu complète ses places à la main. Le Plan et la Saisie affichent les remplacements réels. Les scores restent attachés aux noms. Le bandeau de Saisie indique le remplacement et la place. Le serpentin reste calculé selon les résultats, avec tous les joueurs. Les anciens tournois ne sont pas convertis automatiquement.</li>
               </ul>
             </li>
           </ul>
@@ -651,7 +651,7 @@
 
   <script src="lib/jspdf.umd.min.js"></script>
   <script src="lib/jspdf.plugin.autotable.min.js"></script>
-  <script type="module" src="app.js?v=1.1.23"></script>
+  <script type="module" src="app.js?v=1.1.24"></script>
   <div id="version-badge" title="Version de l'application" style="position:fixed;bottom:4px;right:6px;font-size:10px;font-family:monospace;color:rgba(255,255,255,0.35);background:transparent;padding:1px 4px;border-radius:3px;pointer-events:none;z-index:9999;white-space:pre;">…</div>
 </body>
 </html>
