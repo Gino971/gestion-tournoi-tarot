@@ -1,4 +1,4 @@
-Gestion Tournoi Tarot 1.1.24 — publication web
+Gestion Tournoi Tarot 1.1.24
 
 - Mode joueur exclu : parcours complets préparés à l’avance, hors serpentin.
 - Le premier exclu remplace chaque nouvel exclu uniquement pour la manche concernée ; les autres joueurs retrouvent leur parcours prévu.
@@ -10,4 +10,4 @@ Gestion Tournoi Tarot 1.1.24 — publication web
 - Sur iPhone, touches de signe près des titres et commandes fixes même à l’ouverture du clavier.
 - Aide actualisée. Point de retour local conservé avant les modifications du mode exclu.
 
-Installateurs inchangés : dernière version disponible 1.1.18 (Mac Intel, Mac Apple Silicon, Windows 64 bits).
+Installateurs : Mac Intel, Mac Apple Silicon, Windows 64 bits.
