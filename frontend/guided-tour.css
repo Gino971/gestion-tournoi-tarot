@@ -1,0 +1,17 @@
+/* Le dialogue natif retient le focus ; les commandes du tournoi restent inertes. */
+#guided-tour-toggle[aria-pressed="true"] { outline: 2px solid #facc15; }
+dialog.guided-tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #172033; overflow: hidden; }
+dialog.guided-tour::backdrop { background: rgba(5, 12, 26, .65); }
+.guided-tour-spot { position: fixed; box-sizing: border-box; border: 3px solid #facc15; border-radius: 8px; box-shadow: 0 0 0 3px rgba(255,255,255,.5); pointer-events: none; }
+.guided-tour-card { position: fixed; box-sizing: border-box; width: min(390px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 20px; border-radius: 14px; background: #fff; box-shadow: 0 12px 50px #0007; font: 16px/1.5 system-ui, sans-serif; }
+.guided-tour-card h2 { margin: 8px 0 12px; color: #172033; font-size: 22px; line-height: 1.2; }
+.guided-tour-card p { color: #172033; }
+.guided-tour-card .guided-tour-progress { font-size: 13px; margin: 0; color: #526078; clear: both; }
+.guided-tour-card button { padding: 9px 12px; min-height: 42px; border: 1px solid #c0cad8; border-radius: 7px; background: #eef2f8; color: #172033; cursor: pointer; font: inherit; }
+.guided-tour-card button:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.guided-tour-card button:disabled { opacity: .45; cursor: default; }
+.guided-tour-card .guided-tour-next { background: #174ca3; color: white; border-color: #174ca3; }
+.guided-tour-card .guided-tour-close { float: right; margin: -8px -8px 8px 8px; font-size: 13px; }
+.guided-tour-actions { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0; }
+.guided-tour-card small { display: block; color: #526078; font-size: 12px; }
+@media print { .guided-tour, #guided-tour-toggle, #guided-tour-start { display: none !important; } }

@@ -1,7 +1,9 @@
-Gestion Tournoi Tarot 1.1.25
+Gestion Tournoi Tarot 1.1.26
 
-- Correction du mode joueur exclu avec composition manuelle : le premier exclu n’est plus ajouté deux fois.
-- Le remplaçant apparaît correctement à la place du nouvel exclu dans le Plan et la Saisie.
-- Attribution des scores au remplaçant et des 180 points au joueur exclu vérifiée, avec et sans serpentin.
+- Nouvelle visite guidée intégrée avec 12 étapes et des bulles explicatives.
+- Lancement depuis le bouton Guide ou la page Aide.
+- Navigation Précédent / Suivant, fermeture à tout moment avec Fermer ou Échap.
+- Reprise de la visite en cours après rechargement et affichage adapté aux petits écrans.
+- La visite explique les commandes sans lancer de tirage ni modifier les scores.
 
 Installateurs : Mac Intel, Mac Apple Silicon, Windows 64 bits.
